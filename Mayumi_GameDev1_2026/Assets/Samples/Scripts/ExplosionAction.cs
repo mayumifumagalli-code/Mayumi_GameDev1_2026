@@ -8,6 +8,7 @@
 // ============================================
 
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class ExplosionAction : MonoBehaviour
 {
@@ -15,14 +16,20 @@ public class ExplosionAction : MonoBehaviour
     [Header("Settings")]
     public float force = 500f;
     public float radius = 5f;
-    public float upwardsModifier = 1f;
+    //public float upwardsModifier = 1f;
     public ForceMode forceMode = ForceMode.Impulse;
     public LayerMask affectedLayers = ~0;
+    
+    //Added variable in order to be able to decide the direction in which the wall explodes
+    [SerializeField] private Vector3 breakDirection = Vector3.forward;
 
     // ===== Actions =====
     [ContextMenu("Explode")]
     public void Explode()
     {
+        
+        //Debug line
+        Debug.Log("Explosion triggered");
         Collider[] colliders = Physics.OverlapSphere(transform.position, radius, affectedLayers);
 
         foreach (Collider col in colliders)
@@ -30,7 +37,10 @@ public class ExplosionAction : MonoBehaviour
             Rigidbody rb = col.GetComponent<Rigidbody>();
             if (rb != null)
             {
-                rb.AddExplosionForce(force, transform.position, radius, upwardsModifier, forceMode);
+                //This line substitutes the one below for the wall to break in one direction (forward)
+                Debug.Log("Force applied");
+                rb.AddForce(breakDirection.normalized * force, forceMode);
+                //rb.AddExplosionForce(force, transform.position, radius, upwardsModifier, forceMode);
             }
         }
     }
@@ -41,6 +51,10 @@ public class ExplosionAction : MonoBehaviour
         Gizmos.color = new Color(1f, 0.5f, 0f, 0.3f);
         Gizmos.DrawSphere(transform.position, radius);
         Gizmos.DrawWireSphere(transform.position, radius);
+        
+        //Gizmos to see in the viewport the direction chosen for the wall to break
+        Gizmos.color = Color.aquamarine;
+        Gizmos.DrawRay(transform.position, breakDirection.normalized * radius);
     }
 }
 
